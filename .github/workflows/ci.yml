@@ -1,0 +1,27 @@
+name: CI
+
+# Lints, type-checks and loads the library on every pull request and on dev.
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Load the CommonJS and ESM entries
+        run: |
+          node -e 'const Eris = require("./index.js"); if (typeof Eris.Client !== "function") process.exit(1)'
+          node --input-type=module -e 'import Eris, { Client } from "./esm.mjs"; if (typeof Eris !== "function" || typeof Client !== "function") process.exit(1)'
