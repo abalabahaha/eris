@@ -1,7 +1,9 @@
 Eris [![NPM version](https://img.shields.io/npm/v/@zygout/eris.svg?style=flat-square&color=informational)](https://npmjs.com/package/@zygout/eris)
 ====
 
-A Node.js wrapper for interfacing with Discord. Maintained fork of [Eris](https://github.com/abalabahaha/eris).
+A Node.js wrapper for interfacing with Discord.
+
+This is a maintained fork of [Eris](https://github.com/abalabahaha/eris). Eris has had no release since 0.18.0 in September 2024, and its pull requests are no longer merged. This fork keeps it up to date with the Discord API, keeps its API and style, and publishes new versions to npm as [`@zygout/eris`](https://npmjs.com/package/@zygout/eris).
 
 Installing
 ----------
