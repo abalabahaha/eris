@@ -1813,6 +1813,7 @@ declare namespace Eris {
   interface ActiveMessages {
     args: string[];
     command: Command;
+    message: Message;
     timeout: NodeJS.Timer;
   }
   interface AdvancedMessageContent extends AdvancedMessageContentEdit {
