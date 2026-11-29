@@ -56,17 +56,21 @@
     "typescript-eslint": "^8.2.0"
   },
   "optionalDependencies": {
-    "opusscript": "^0.0.8",
-    "tweetnacl": "^1.0.3"
+    "@snazzah/davey": "^0.2.0",
+    "@stablelib/xchacha20poly1305": "~1.0.1",
+    "opusscript": "^0.0.8"
   },
   "browser": {
     "@discordjs/opus": false,
+    "@snazzah/davey": false,
+    "@stablelib/xchacha20poly1305": false,
     "child_process": false,
+    "crypto": false,
     "dgram": false,
     "dns": false,
     "fs": false,
+    "sodium-native": false,
     "tls": false,
-    "tweetnacl": false,
     "ws": false
   }
 }
