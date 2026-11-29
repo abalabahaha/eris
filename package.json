@@ -1,6 +1,6 @@
 {
   "name": "@zygout/eris",
-  "version": "0.19.1",
+  "version": "0.19.2",
   "description": "A Node.js Discord library, a maintained fork of Eris",
   "main": "./index.js",
   "exports": {
