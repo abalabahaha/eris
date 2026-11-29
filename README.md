@@ -23,8 +23,11 @@ About this fork
 
 ### Moving from Eris 0.18
 
-Install the fork under the `eris` name (see [Installing](#installing)), then check these changes:
+Install the fork under the `eris` name (see [Installing](#installing)), then check these changes. Some come from work merged into Eris after 0.18.0 and never released:
 
+- `createGuild`, `createGuildFromTemplate`, `deleteGuild`, `editGuildMFALevel`, `Guild#delete`, `Guild#editMFALevel` and `GuildTemplate#createGuild` are removed, since Discord no longer lets bots use them.
+- `Constants.ComponentTypes.SELECT_MENU` is now `STRING_SELECT`, next to the new `USER_SELECT`, `ROLE_SELECT`, `MENTIONABLE_SELECT` and `CHANNEL_SELECT`.
+- The auto moderation methods (`createAutoModerationRule`, `editAutoModerationRule`, `getAutoModerationRule` and `getAutoModerationRules`) give `AutoModerationRule` objects with camelCase properties, such as `triggerType`, instead of the raw objects from Discord. The `autoModerationRule*` events give `AutoModerationRule` objects too, and `autoModerationRuleUpdate` now passes `(guild, rule, oldRule)` instead of `(guild, oldRule, newRule)`.
 - `VoiceConnection#sendBuffer` and `sendNonce` are removed (`sendHeader` replaces them), and `VoiceConnection#modes` is an array.
 - Voice no longer uses `tweetnacl`. It encrypts with Node's `crypto`, or with `sodium-native` or `@stablelib/xchacha20poly1305`.
 - `Constants.GuildFeatures` no longer lists the features Discord retired, such as `COMMERCE` and `PRIVATE_THREADS`.
