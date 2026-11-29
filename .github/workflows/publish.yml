@@ -1,0 +1,44 @@
+name: Publish
+
+# Publishes the package to npm when a GitHub release is published.
+# It uses npm trusted publishing (OIDC), so no npm token is stored in the repo:
+# set up the trusted publisher once in the package settings on npmjs.com.
+# The release tag must be the package.json version with a "v", such as v0.19.0.
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or newer
+      - run: npm install -g npm@^11.5.1
+      - name: Publish
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The release tag $GITHUB_REF_NAME is not v$version, the version in package.json"
+            exit 1
+          fi
+          if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+            echo "::notice::$name@$version is already on npm"
+            exit 0
+          fi
+          if [ "$PRERELEASE" = "true" ]; then
+            npm publish --tag next
+          else
+            npm publish
+          fi

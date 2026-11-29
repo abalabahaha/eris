@@ -1,7 +1,7 @@
 {
-  "name": "eris",
-  "version": "0.18.0",
-  "description": "A NodeJS Discord library",
+  "name": "@zygout/eris",
+  "version": "0.19.0",
+  "description": "A Node.js Discord library, a maintained fork of Eris",
   "main": "./index.js",
   "exports": {
     ".": [
@@ -24,7 +24,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/abalabahaha/eris.git"
+    "url": "git+https://github.com/ZyGout/eris.git"
   },
   "keywords": [
     "api",
@@ -34,11 +34,17 @@
     "wrapper"
   ],
   "author": "abalabahaha",
+  "contributors": [
+    "ZyGout"
+  ],
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/abalabahaha/eris/issues"
+    "url": "https://github.com/ZyGout/eris/issues"
   },
-  "homepage": "https://abal.moe/Eris/",
+  "homepage": "https://github.com/ZyGout/eris#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "ws": "^8.2.3"
   },

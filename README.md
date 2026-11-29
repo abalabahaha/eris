@@ -1,18 +1,22 @@
-Eris [![NPM version](https://img.shields.io/npm/v/eris.svg?style=flat-square&color=informational)](https://npmjs.com/package/eris)
+Eris [![NPM version](https://img.shields.io/npm/v/@zygout/eris.svg?style=flat-square&color=informational)](https://npmjs.com/package/@zygout/eris)
 ====
 
 A Node.js wrapper for interfacing with Discord.
 
+This is a maintained fork of [Eris](https://github.com/abalabahaha/eris), which has had no release since 0.18.0 in September 2024. It keeps the Eris API and follows the current Discord API: voice with end-to-end encryption (DAVE), Components V2, modals with labels, polls, soundboard, monetization, lobbies and more.
+
 Installing
 ----------
 
-You will need Node.js 10.4+. Refer to [the Getting Started section of the docs](https://abal.moe/Eris/docs) for more details.
+You will need Node.js 10.4+. Refer to [the Getting Started section of the Eris docs](https://abal.moe/Eris/docs) for more details.
 
 ```
-npm install eris
+npm install eris@npm:@zygout/eris
 ```
 
-This also installs the optional packages used for voice. If you don't need voice support, leave them out with `npm install eris --omit=optional` (`--no-optional` on npm 6 and older).
+This installs the package under the name `eris`, so `require("eris")`, the examples and code written for Eris work as is. To use its own name instead, run `npm install @zygout/eris` and `require("@zygout/eris")`.
+
+This also installs the optional packages used for voice. If you don't need voice support, leave them out with `--omit=optional` (`--no-optional` on npm 6 and older).
 
 Voice support relies on:
 
@@ -65,10 +69,10 @@ More examples can be found in [the examples folder](examples), including message
 Useful Links
 ------------
 
-- [The website](https://abal.moe/Eris/) has more details and documentation.
-- [The official Eris server](https://abal.moe/Eris/invite) is the best place to get support.
-- [The GitHub repo](https://github.com/abalabahaha/eris) is where development primarily happens.
-- [The NPM package webpage](https://npmjs.com/package/eris) is, well, the webpage for the NPM package.
+- [The Eris website](https://abal.moe/Eris/) documents Eris 0.18. What this fork adds is documented in the JSDoc comments of `lib/` and in `index.d.ts`.
+- [The GitHub repo](https://github.com/ZyGout/eris) is where this fork is developed. Report bugs and ask questions in its issues.
+- [The npm package webpage](https://npmjs.com/package/@zygout/eris) is the webpage for the npm package.
+- [The original Eris repo](https://github.com/abalabahaha/eris) is where Eris was developed up to 0.18.0.
 
 License
 -------

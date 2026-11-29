@@ -1,5 +1,6 @@
 .DS_Store
 .git-blame-ignore-revs
+.github
 *.log
 *.tar.gz
 CONTRIBUTING.md
