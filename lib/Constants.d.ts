@@ -542,6 +542,9 @@ export default interface Constants {
     GROUP_DM: 1;
     FRIEND:   2;
   };
+  LobbyMemberFlags: {
+    CAN_LINK_LOBBY: 1;
+  };
   Locales: {
     BULGARIAN:            "bg";
     CZECH:                "cs";
@@ -786,6 +789,11 @@ export default interface Constants {
     NITRO_CLASSIC: 1;
     NITRO:         2;
     NITRO_BASIC:   3;
+  };
+  ProfileDynamicFieldTypes: {
+    STRING: 1;
+    NUMBER: 2;
+    MEDIA:  3;
   };
   ReactionTypes: {
     NORMAL: 0;

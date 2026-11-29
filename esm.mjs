@@ -34,6 +34,8 @@ export const {
   GuildTemplate,
   Interaction,
   Invite,
+  Lobby,
+  LobbyMember,
   MediaChannel,
   Member,
   Message,

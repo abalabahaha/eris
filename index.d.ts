@@ -91,6 +91,7 @@ declare namespace Eris {
 
   // Client
   type ApplicationEventWebhookStatus = Constants["ApplicationEventWebhookStatus"][keyof Constants["ApplicationEventWebhookStatus"]];
+  type ApplicationIdentityProfileDynamicField = ApplicationIdentityProfileDynamicMediaField | ApplicationIdentityProfileDynamicNumberField | ApplicationIdentityProfileDynamicStringField;
   type ApplicationRoleConnectionMetadataTypes = Constants["RoleConnectionMetadataTypes"][keyof Constants["RoleConnectionMetadataTypes"]];
   type MembershipStates = Constants["MembershipState"][keyof Constants["MembershipState"]];
   type OAuthTeamMemberRoleTypes = Constants["OAuthTeamMemberRoleTypes"][keyof Constants["OAuthTeamMemberRoleTypes"]];
@@ -560,6 +561,59 @@ declare namespace Eris {
     id: string;
     kind: "gc" | "pc";
   }
+  interface ApplicationIdentity {
+    providerID: string | null;
+    providerIssuedUserID: string;
+    providerType: string;
+    userID: string;
+  }
+  interface ApplicationIdentityProfile {
+    data: ApplicationIdentityProfileData | null;
+    metadata: Record<string, unknown> | null;
+    username: string | null;
+  }
+  interface ApplicationIdentityProfileData {
+    dynamic?: ApplicationIdentityProfileDynamicField[];
+    primary?: ApplicationIdentityProfilePrimaryData;
+  }
+  interface ApplicationIdentityProfileDynamicMediaField {
+    name: string;
+    type: Constants["ProfileDynamicFieldTypes"]["MEDIA"];
+    value: ApplicationIdentityProfileMedia;
+  }
+  interface ApplicationIdentityProfileDynamicNumberField {
+    name: string;
+    type: Constants["ProfileDynamicFieldTypes"]["NUMBER"];
+    value: number;
+  }
+  interface ApplicationIdentityProfileDynamicStringField {
+    name: string;
+    type: Constants["ProfileDynamicFieldTypes"]["STRING"];
+    value: string;
+  }
+  interface ApplicationIdentityProfileMedia {
+    url: string;
+  }
+  interface ApplicationIdentityProfilePrimaryData {
+    current_period_assists?: number;
+    current_period_deaths?: number;
+    current_period_games?: number;
+    current_period_kills?: number;
+    current_period_wins?: number;
+    featured_played_character?: string;
+    featured_played_character_image?: ApplicationIdentityProfileMedia;
+    highest_rank?: string;
+    highest_rank_image?: ApplicationIdentityProfileMedia;
+    playtime_hours?: number;
+    rank_image?: ApplicationIdentityProfileMedia;
+    rank_name?: string;
+    season?: string;
+    total_assists?: number;
+    total_deaths?: number;
+    total_games?: number;
+    total_kills?: number;
+    total_wins?: number;
+  }
   interface ApplicationInstallParams {
     permissions: string;
     scopes: string[];
@@ -618,6 +672,10 @@ declare namespace Eris {
     name?: string;
     owner?: string;
     prefix?: string | string[];
+  }
+  interface EditApplicationIdentityProfileOptions {
+    data?: ApplicationIdentityProfileData;
+    username?: string;
   }
   interface EditApplicationOptions {
     coverImage?: string | null;
@@ -1662,6 +1720,25 @@ declare namespace Eris {
     topic: string;
   }
 
+  // Lobby
+  interface BulkEditLobbyMemberOptions extends LobbyMemberOptions {
+    id: string;
+    removeMember?: boolean;
+  }
+  interface LobbyInvite {
+    code: string;
+  }
+  interface LobbyMemberOptions {
+    additionalName?: string | null;
+    flags?: number;
+    metadata?: Record<string, string> | null;
+  }
+  interface LobbyOptions {
+    idleTimeoutSeconds?: number;
+    members?: (LobbyMemberOptions & { id: string })[];
+    metadata?: Record<string, string> | null;
+  }
+
   // Member/User
   interface AvatarDecorationData {
     asset: string;
@@ -2644,6 +2721,7 @@ declare namespace Eris {
     addGuildMember(guildID: string, userID: string, accessToken: string, options?: AddGuildMemberOptions): Promise<void>;
     addGuildMemberRole(guildID: string, memberID: string, roleID: string, reason?: string): Promise<void>;
     addInviteTargetUser(inviteID: string, userID: string): Promise<void>;
+    addLobbyMember(lobbyID: string, userID: string, options?: LobbyMemberOptions): Promise<LobbyMember>;
     addMessageReaction(channelID: string, messageID: string, reaction: string): Promise<void>;
     banGuildMember(guildID: string, userID: string, options?: BanMemberOptions): Promise<void>;
     /** @deprecated */
@@ -2652,6 +2730,7 @@ declare namespace Eris {
     bulkBanGuildMembers(guildID: string, options: BulkBanMembersOptions): Promise<BulkBanMembersResponse>;
     bulkEditCommands(commands: ApplicationCommandBulkEditOptions<false>[]): Promise<ApplicationCommand<false>[]>;
     bulkEditGuildCommands(guildID: string, commands: ApplicationCommandBulkEditOptions<true>[]): Promise<ApplicationCommand<true>[]>;
+    bulkEditLobbyMembers(lobbyID: string, members: BulkEditLobbyMemberOptions[]): Promise<LobbyMember[]>;
     bulkRemoveInviteTargetUsers(inviteID: string, userIDs: string[]): Promise<void>;
     closeVoiceConnection(guildID: string): void;
     connect(): Promise<void>;
@@ -2682,6 +2761,8 @@ declare namespace Eris {
     createGuildTemplate(guildID: string, name: string, description?: string | null): Promise<GuildTemplate>;
     createInteractionResponse(interactionID: string, interactionToken: string, options: InteractionOptions & { withResponse: true }, file?: FileContent | FileContent[]): Promise<InteractionCallbackResponse>;
     createInteractionResponse(interactionID: string, interactionToken: string, options: InteractionOptions, file?: FileContent | FileContent[]): Promise<void>;
+    createLobby(options?: LobbyOptions): Promise<Lobby>;
+    createLobbyChannelInvite(lobbyID: string, userID: string): Promise<LobbyInvite>;
     createMessage(channelID: string, content: MessageContent, file?: FileContent | FileContent[]): Promise<Message>;
     createRole(guildID: string, options?: Role | RoleOptions, reason?: string): Promise<Role>;
     createStageInstance(channelID: string, options: StageInstanceOptions): Promise<StageInstance>;
@@ -2692,6 +2773,7 @@ declare namespace Eris {
     /** @deprecated */
     createThreadWithoutMessage(channelID: string, options: CreateThreadWithoutMessageOptions): Promise<NewsThreadChannel | PrivateThreadChannel | PublicThreadChannel>;
     crosspostMessage(channelID: string, messageID: string): Promise<Message>;
+    deleteApplicationIdentity(userID: string, providerType: string, providerIssuedUserID: string, providerID?: string): Promise<void>;
     deleteAutoModerationRule(guildID: string, ruleID: string, reason?: string): Promise<void>;
     deleteChannel(channelID: string, reason?: string): Promise<void>;
     deleteChannelPermission(channelID: string, overwriteID: string, reason?: string): Promise<void>;
@@ -2706,6 +2788,7 @@ declare namespace Eris {
     deleteGuildSticker(guildID: string, stickerID: string, reason?: string): Promise<void>;
     deleteGuildTemplate(guildID: string, code: string): Promise<GuildTemplate>;
     deleteInvite(inviteID: string, reason?: string): Promise<void>;
+    deleteLobby(lobbyID: string): Promise<void>;
     deleteMessage(channelID: string, messageID: string, reason?: string): Promise<void>;
     deleteMessages(channelID: string, messageIDs: string[], reason?: string): Promise<void>;
     deleteRole(guildID: string, roleID: string, reason?: string): Promise<void>;
@@ -2715,6 +2798,7 @@ declare namespace Eris {
     deleteWebhookMessage(webhookID: string, token: string, messageID: string): Promise<void>;
     disconnect(options: { reconnect?: boolean | "auto" }): void;
     editAFK(afk: boolean): void;
+    editApplicationIdentityProfile(userID: string, providerIssuedUserID: string, options: EditApplicationIdentityProfileOptions): Promise<ApplicationIdentityProfile | undefined>;
     editAutoModerationRule<T extends AutoModerationTriggerType>(guildID: string, ruleID: string, options: AutoModerationEditOptions<T>): Promise<AutoModerationRule>;
     editChannel(
       channelID: string,
@@ -2756,6 +2840,8 @@ declare namespace Eris {
     editGuildWelcomeScreen(guildID: string, options: WelcomeScreenOptions): Promise<WelcomeScreen>;
     editGuildWidget(guildID: string, options: WidgetOptions): Promise<Widget>;
     editInviteTargetUsers(inviteID: string, targetUsers: string[] | Buffer): Promise<void>;
+    editLobby(lobbyID: string, options: LobbyOptions): Promise<Lobby>;
+    editLobbyMessageModerationMetadata(lobbyID: string, messageID: string, metadata: Record<string, string>): Promise<void>;
     editMessage(channelID: string, messageID: string, content: MessageContentEdit): Promise<Message>;
     /** @deprecated */
     editNickname(guildID: string, nick: string, reason?: string): Promise<void>;
@@ -2781,6 +2867,7 @@ declare namespace Eris {
     emit<K extends keyof ClientEvents>(event: K, ...args: ClientEvents[K]): boolean;
     emit(event: string, ...args: any[]): boolean;
     endPoll(channelID: string, messageID: string): Promise<Message<AnyGuildTextableChannel>>;
+    executeGitHubWebhook(webhookID: string, token: string, event: string, payload: Record<string, unknown>, options?: { auth?: boolean; threadID?: string; wait?: boolean }): Promise<void>;
     executeSlackWebhook(webhookID: string, token: string, options: Record<string, unknown> & { auth?: boolean; threadID?: string }): Promise<void>;
     executeSlackWebhook(webhookID: string, token: string, options: Record<string, unknown> & { auth?: boolean; threadID?: string; wait: true }): Promise<Message<AnyGuildTextableChannel>>;
     executeWebhook(webhookID: string, token: string, options: WebhookPayload & { wait: true }): Promise<Message<AnyGuildTextableChannel>>;
@@ -2788,6 +2875,7 @@ declare namespace Eris {
     followChannel(channelID: string, webhookChannelID: string, reason?: string): Promise<ChannelFollow>;
     getActiveGuildThreads(guildID: string): Promise<ListedGuildThreads>;
     getApplicationActivityInstance(instanceID: string): Promise<ApplicationActivityInstance>;
+    getApplicationIdentityProfile(userID: string, providerIssuedUserID: string): Promise<ApplicationIdentityProfile>;
     getArchivedThreads(channelID: string, type: "private", options?: GetArchivedThreadsOptions): Promise<ListedChannelThreads<PrivateThreadChannel>>;
     getArchivedThreads(channelID: string, type: "public", options?: GetArchivedThreadsOptions): Promise<ListedChannelThreads<PublicThreadChannel<boolean>>>;
     getAutoModerationRule(guildID: string, ruleID: string): Promise<AutoModerationRule>;
@@ -2809,6 +2897,7 @@ declare namespace Eris {
     getEmojis(): Promise<ApplicationEmojis>;
     getEntitlement(entitlementID: string): Promise<Entitlement>;
     getEntitlements(options?: GetEntitlementsOptions): Promise<Entitlement[]>;
+    getExternalApplicationIdentities(providerType: string, providerIssuedUserID: string, providerID?: string): Promise<ApplicationIdentity[]>;
     getGateway(): Promise<{ url: string }>;
     getGuildAuditLog(guildID: string, options?: GetGuildAuditLogOptions): Promise<GuildAuditLog>;
     /** @deprecated */
@@ -2850,6 +2939,7 @@ declare namespace Eris {
     getInviteTargetUsers(inviteID: string): Promise<string[]>;
     getInviteTargetUsersJobStatus(inviteID: string): Promise<InviteTargetUsersJob>;
     getJoinedPrivateArchivedThreads(channelID: string, options?: GetArchivedThreadsOptions): Promise<ListedChannelThreads<PrivateThreadChannel>>;
+    getLobby(lobbyID: string): Promise<Lobby>;
     getMessage(channelID: string, messageID: string): Promise<Message>;
     getMessageReaction(channelID: string, messageID: string, reaction: string, options?: GetMessageReactionOptions): Promise<User[]>;
     /** @deprecated */
@@ -2895,6 +2985,7 @@ declare namespace Eris {
     getStickerPacks(): Promise<{ sticker_packs: StickerPack[] }>;
     getThreadMember(channelID: string, userID: string, withMember?: boolean): Promise<ThreadMember>;
     getThreadMembers(channelID: string, options?: GetThreadMembersOptions): Promise<ThreadMember[]>;
+    getUserApplicationIdentities(userID: string): Promise<ApplicationIdentity[]>;
     getVoiceRegions(guildID?: string): Promise<VoiceRegion[]>;
     getWebhook(webhookID: string, token?: string): Promise<Webhook>;
     getWebhookMessage(webhookID: string, token: string, messageID: string): Promise<Message<AnyGuildTextableChannel>>;
@@ -2923,6 +3014,7 @@ declare namespace Eris {
     removeGroupRecipient(groupID: string, userID: string): Promise<void>;
     removeGuildMemberRole(guildID: string, memberID: string, roleID: string, reason?: string): Promise<void>;
     removeInviteTargetUser(inviteID: string, userID: string): Promise<void>;
+    removeLobbyMember(lobbyID: string, userID: string): Promise<void>;
     removeMessageReaction(channelID: string, messageID: string, reaction: string, userID?: string): Promise<void>;
     removeMessageReactionEmoji(channelID: string, messageID: string, reaction: string): Promise<void>;
     removeMessageReactions(channelID: string, messageID: string): Promise<void>;
@@ -3609,6 +3701,34 @@ declare namespace Eris {
     delete(reason?: string): Promise<void>;
   }
 
+  export class Lobby extends Base {
+    applicationID: string;
+    id: string;
+    linkedChannel: AnyGuildChannel | null;
+    members: Collection<LobbyMember>;
+    metadata: Record<string, string> | null;
+    constructor(data: BaseData, client: Client);
+    addMember(userID: string, options?: LobbyMemberOptions): Promise<LobbyMember>;
+    bulkEditMembers(members: BulkEditLobbyMemberOptions[]): Promise<LobbyMember[]>;
+    createChannelInvite(userID: string): Promise<LobbyInvite>;
+    delete(): Promise<void>;
+    edit(options: LobbyOptions): Promise<Lobby>;
+    editMessageModerationMetadata(messageID: string, metadata: Record<string, string>): Promise<void>;
+    removeMember(userID: string): Promise<void>;
+  }
+
+  export class LobbyMember extends Base {
+    additionalName: string | null;
+    flags: number;
+    id: string;
+    lobbyID: string;
+    metadata: Record<string, string> | null;
+    constructor(data: BaseData, client: Client, lobbyID: string);
+    createChannelInvite(): Promise<LobbyInvite>;
+    edit(options: LobbyMemberOptions): Promise<LobbyMember>;
+    remove(): Promise<void>;
+  }
+
   export class Member extends Base implements Presence {
     accentColor?: number | null;
     activities?: Activity[];
@@ -3814,7 +3934,7 @@ declare namespace Eris {
     /** @deprecated */
     constructor(client: Client, forceQueueing?: boolean);
     globalUnblock(): void;
-    request(method: RequestMethod, url: string, auth?: boolean, body?: Record<string, unknown>, file?: FileContent, _route?: string, short?: boolean): Promise<unknown>;
+    request(method: RequestMethod, url: string, auth?: boolean, body?: Record<string, unknown>, file?: FileContent, _route?: string, short?: boolean, options?: { headers?: Record<string, string>; rawBody?: boolean }): Promise<unknown>;
     routefy(url: string, method: RequestMethod): string;
     toString(): string;
     toJSON(props?: string[]): JSONCache;
@@ -4122,9 +4242,13 @@ declare namespace Eris {
     username: string;
     constructor(data: BaseData, client: Client);
     createTestEntitlement(skuID: string): Promise<Entitlement>;
+    deleteApplicationIdentity(providerType: string, providerIssuedUserID: string, providerID?: string): Promise<void>;
     dynamicAvatarURL(format?: ImageFormat, size?: number): string;
     dynamicBannerURL(format?: ImageFormat, size?: number): string | null;
     dynamicGuildTagBadgeURL(format?: ImageFormat, size?: number): string | null;
+    editApplicationIdentityProfile(providerIssuedUserID: string, options: EditApplicationIdentityProfileOptions): Promise<ApplicationIdentityProfile | undefined>;
+    getApplicationIdentities(): Promise<ApplicationIdentity[]>;
+    getApplicationIdentityProfile(providerIssuedUserID: string): Promise<ApplicationIdentityProfile>;
     getDMChannel(): Promise<DMChannel>;
     getEntitlements(options?: Omit<GetEntitlementsOptions, "userID">): Promise<Entitlement[]>;
   }
