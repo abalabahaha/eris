@@ -1,4 +1,4 @@
-const Eris = require("eris");
+const Eris = require("@zygout/eris");
 
 // Voice needs the optional packages installed with Eris (see the README), and FFmpeg to play most files
 // Replace TOKEN with your bot account's token

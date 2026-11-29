@@ -1,4 +1,4 @@
-const Eris = require("eris");
+const Eris = require("@zygout/eris");
 
 // Replace TOKEN with your bot account's token
 const bot = new Eris.CommandClient("Bot TOKEN", {

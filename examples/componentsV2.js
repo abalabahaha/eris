@@ -1,4 +1,4 @@
-const Eris = require("eris");
+const Eris = require("@zygout/eris");
 
 const Constants = Eris.Constants;
 
