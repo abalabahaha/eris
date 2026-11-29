@@ -1,7 +1,10 @@
 const Eris = require("eris");
 
 // Replace TOKEN with your bot account's token
-const bot = new Eris.CommandClient("Bot TOKEN", {}, {
+const bot = new Eris.CommandClient("Bot TOKEN", {
+  // Commands are read from the message content. messageContent is privileged: enable "Message Content Intent" on your application's Bot page first
+  intents: ["guilds", "guildMessages", "guildMessageReactions", "directMessages", "directMessageReactions", "messageContent"],
+}, {
   description: "A test bot made with Eris",
   owner: "somebody",
   prefix: "!",

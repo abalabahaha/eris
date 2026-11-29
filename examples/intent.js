@@ -5,6 +5,7 @@ const bot = new Eris("Bot TOKEN", {
   intents: [
     "guilds",
     "guildMessages",
+    "messageContent", // Privileged: enable "Message Content Intent" on your application's Bot page first. Without it, message content is empty
   ],
 });
 

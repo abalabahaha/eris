@@ -1,7 +1,11 @@
 const Eris = require("eris");
 
+// Voice needs the optional packages installed with Eris (see the README), and FFmpeg to play most files
 // Replace TOKEN with your bot account's token
-const bot = new Eris("Bot TOKEN");
+const bot = new Eris("Bot TOKEN", {
+  // messageContent is privileged: enable "Message Content Intent" on your application's Bot page first
+  intents: ["guilds", "guildMessages", "guildVoiceStates", "messageContent"],
+});
 
 const playCommand = "!play";
 
@@ -28,10 +32,7 @@ bot.on("messageCreate", (msg) => { // When a message is created
       return;
     }
     const filename = msg.content.substring(playCommand.length + 1); // Get the filename
-    bot.joinVoiceChannel(msg.member.voiceState.channelID).catch((err) => { // Join the user's voice channel
-      bot.createMessage(msg.channel.id, "Error joining voice channel: " + err.message); // Notify the user if there is an error
-      console.log(err); // Log the error
-    }).then((connection) => {
+    bot.joinVoiceChannel(msg.member.voiceState.channelID).then((connection) => { // Join the user's voice channel
       if (connection.playing) { // Stop playing if the connection is playing something
         connection.stopPlaying();
       }
@@ -40,6 +41,10 @@ bot.on("messageCreate", (msg) => { // When a message is created
       connection.once("end", () => {
         bot.createMessage(msg.channel.id, `Finished **${filename}**`); // Say when the file has finished playing
       });
+    }).catch((err) => {
+      // For example "4017: E2EE/DAVE protocol required" when @snazzah/davey is not installed
+      bot.createMessage(msg.channel.id, "Error joining voice channel: " + err.message); // Notify the user if there is an error
+      console.log(err); // Log the error
     });
   }
 });
