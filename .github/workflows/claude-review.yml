@@ -1,0 +1,26 @@
+name: Claude review
+
+# Reviews each PR once when it opens (or leaves draft), and again whenever
+# someone with write access comments `@claude review` on it.
+# Logic lives in ZyGout/claude-review. Needs the CLAUDE_CODE_OAUTH_TOKEN secret.
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened]
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
+      (github.event.issue.pull_request &&
+       contains(github.event.comment.body, '@claude review') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    uses: ZyGout/claude-review/.github/workflows/review.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    secrets: inherit
