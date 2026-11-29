@@ -75,7 +75,7 @@ bot.on("messageCreate", (msg) => { // When a message is created
               placeholder: "Select a channel",
               default_values: [ // List of default values for auto-populated select menus https://discord.com/developers/docs/interactions/message-components#select-menu-object-select-default-value-structure
                 {
-                  id: "[Insert default channel id here]",
+                  id: msg.channel.id, // Pre-selects the channel the command was sent in
                   type: "channel",
                 },
               ],
@@ -94,7 +94,7 @@ bot.on("messageCreate", (msg) => { // When a message is created
 bot.on("interactionCreate", (interaction) => {
   if (interaction instanceof Eris.ComponentInteraction) {
     return interaction.createMessage({
-      content: "Interaction Recieved",
+      content: "Interaction Received",
       flags: 64,
     });
   }
