@@ -93,7 +93,7 @@ declare namespace Eris {
 
   // Command
   type CommandGenerator = CommandGeneratorFunction | MessageContent | MessageContent[] | CommandGeneratorFunction[];
-  type CommandGeneratorFunction = (msg: Message, args: string[]) => GeneratorFunctionReturn;
+  type CommandGeneratorFunction = (msg: Message, args: string[], context: CommandContext<Message>) => GeneratorFunctionReturn;
   type GeneratorFunctionReturn = Promise<MessageContent> | Promise<void> | MessageContent | void;
   type GenericCheckFunction<T> = (msg: Message) => T | Promise<T>;
   type ReactionButtonsFilterFunction = (msg: Message, emoji: Emoji, userID: string) => boolean;
@@ -523,7 +523,21 @@ declare namespace Eris {
     name_localizations?: Record<LocaleStrings, string>;
     type: ApplicationRoleConnectionMetadataTypes;
   }
+  interface CommandContext<S extends Message | CommandInteraction = Message | CommandInteraction> {
+    client: Client;
+    source: S;
+    args: string[];
+    command?: Command;
+    metadata: Record<string, unknown>;
+    locale: string;
+    t(key: string, values?: Record<string, string | number>): string;
+  }
+  type CommandMiddleware = (context: CommandContext) => boolean | void | Promise<boolean | void>;
   interface ClientOptions {
+    autoShard?: boolean | AutomaticShardOptions;
+    commandMiddlewares?: CommandMiddleware[];
+    translations?: Record<string, Record<string, string>>;
+    defaultLocale?: string;
     /** @deprecated */
     agent?: HTTPSAgent;
     allowedMentions?: AllowedMentions;
@@ -555,6 +569,12 @@ declare namespace Eris {
     seedVoiceConnections?: boolean;
     shardConcurrency?: number | "auto";
     ws?: unknown;
+  }
+  interface AutomaticShardOptions {
+    targetGuildsPerShard?: number;
+    maxGuildsPerShard?: number;
+    checkInterval?: number;
+    cooldown?: number;
   }
   interface CommandClientOptions {
     argsSplitter?: (str: string) => string[];
@@ -590,6 +610,7 @@ declare namespace Eris {
     userIDs?: string[];
   }
   interface CommandOptions {
+    middlewares?: CommandMiddleware[];
     aliases?: string[];
     argsRequired?: boolean;
     caseInsensitive?: boolean;
@@ -1002,6 +1023,7 @@ declare namespace Eris {
     webhooksUpdate: [data: WebhookData];
   }
   interface ClientEvents extends EventListeners {
+    reshard: [oldCount: number, newCount: number, guildCount: number];
     shardDisconnect: [err: Error | undefined, id: number];
     shardReady: [id: number];
     shardResume: [id: number];
@@ -1477,6 +1499,16 @@ declare namespace Eris {
   interface AvatarDecorationData {
     asset: string;
     sku_id: string;
+  }
+  interface GuildMemberEditMeOptions {
+    avatar?: string | null;
+    banner?: string | null;
+    bio?: string | null;
+    displayNameFontID?: number | null;
+    displayNameEffectID?: number | null;
+    displayNameColors?: number[] | null;
+    nick?: string | null;
+    reason?: string;
   }
   interface MemberOptions {
     channelID?: string | null;
@@ -2159,6 +2191,8 @@ declare namespace Eris {
   }
 
   export class Client extends EventEmitter {
+    runCommand<S extends Message | CommandInteraction, R>(source: S, handler: (context: CommandContext<S>) => R, middlewares?: CommandMiddleware[], args?: string[], command?: Command): Promise<Awaited<R> | undefined>;
+    localizeCommand<T extends { name?: string }>(definition: T): T & { name_localizations?: Partial<Record<LocaleStrings, string>> | null; description_localizations?: Partial<Record<LocaleStrings, string>> | null };
     application?: { id: string; flags: number };
     bot: boolean;
     channelGuildMap: Record<string, string>;
@@ -2285,6 +2319,7 @@ declare namespace Eris {
       reason?: string
     ): Promise<Emoji>;
     editGuildMember(guildID: string, memberID: string, options: MemberOptions, reason?: string): Promise<Member>;
+    editGuildMemberMe(guildID: string, options: GuildMemberEditMeOptions): Promise<Member>;
     editGuildOnboarding(guildID: string, options: GuildOnboardingOptions, reason?: string): Promise<GuildOnboarding>;
     editGuildScheduledEvent<T extends GuildScheduledEventEntityTypes>(guildID: string, eventID: string, event: GuildScheduledEventEditOptions<T>, reason?: string): Promise<GuildScheduledEvent<T>>;
     editGuildSoundboardSound(guildID: string, soundID: string, options: GuildSoundboardSoundEdit): Promise<SoundboardSound>;
@@ -2446,7 +2481,7 @@ declare namespace Eris {
     searchGuildMembers(guildID: string, query: string, limit?: number): Promise<Member[]>;
     sendChannelTyping(channelID: string): Promise<void>;
     sendSoundboardSound(channelID: string, options: GuildSoundboardSoundSend): Promise<void>;
-    setVoiceChannelStatus(channelID: string, status: string, reason?: string): Promise<void>;
+    setVoiceChannelStatus(channelID: string, status: string | null, reason?: string): Promise<void>;
     syncGuildIntegration(guildID: string, integrationID: string): Promise<void>;
     syncGuildTemplate(guildID: string, code: string): Promise<GuildTemplate>;
     unbanGuildMember(guildID: string, userID: string, reason?: string): Promise<void>;
@@ -2474,6 +2509,7 @@ declare namespace Eris {
   }
 
   export class Command implements CommandOptions, SimpleJSON {
+    middlewares: CommandMiddleware[];
     aliases: string[];
     argsRequired: boolean;
     caseInsensitive: boolean;
@@ -2723,6 +2759,7 @@ declare namespace Eris {
     editCommandPermissions(permissions: ApplicationCommandPermissions[], reason?: string): Promise<GuildApplicationCommandPermissions[]>;
     editDiscovery(options?: DiscoveryOptions): Promise<DiscoveryMetadata>;
     editEmoji(emojiID: string, options: { name: string; roles?: string[] }, reason?: string): Promise<Emoji>;
+    editMe(options: GuildMemberEditMeOptions): Promise<Member>;
     editMember(memberID: string, options: MemberOptions, reason?: string): Promise<Member>;
     /** @deprecated */
     editNickname(nick: string): Promise<void>;
@@ -2976,6 +3013,8 @@ declare namespace Eris {
   }
 
   export class Interaction extends Base {
+    locale?: string;
+    guildLocale?: string;
     acknowledged: boolean;
     applicationID: string;
     id: string;
@@ -3575,7 +3614,7 @@ declare namespace Eris {
     join(options?: JoinVoiceChannelOptions): Promise<VoiceConnection>;
     leave(): void;
     sendSoundboardSound(options: GuildSoundboardSoundSend): Promise<void>;
-    setStatus(status: string, reason?: string): Promise<void>;
+    setStatus(status: string | null, reason?: string): Promise<void>;
   }
 
   export class VoiceConnection extends EventEmitter implements SimpleJSON {
