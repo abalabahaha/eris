@@ -3,7 +3,32 @@ Eris [![NPM version](https://img.shields.io/npm/v/@zygout/eris.svg?style=flat-sq
 
 A Node.js wrapper for interfacing with Discord.
 
-This is a maintained fork of [Eris](https://github.com/abalabahaha/eris), which has had no release since 0.18.0 in September 2024. It keeps the Eris API and follows the current Discord API: voice with end-to-end encryption (DAVE), Components V2, modals with labels, polls, soundboard, monetization, lobbies and more.
+This is a maintained fork of [Eris](https://github.com/abalabahaha/eris). Eris has had no release since 0.18.0 in September 2024, and its pull requests are no longer merged. This fork keeps it up to date with the Discord API, keeps its API and style, and publishes new versions to npm as [`@zygout/eris`](https://npmjs.com/package/@zygout/eris).
+
+About this fork
+---------------
+
+- **Kept up to date.** What Discord adds or changes in its API (endpoints, gateway events, components, voice) is added here, and bugs are fixed as they are reported. Each version is published to npm and listed with its changes on [the releases page](https://github.com/ZyGout/eris/releases).
+- **The Eris API.** Classes, methods, events and options keep their Eris names. New features follow the same style: structure classes with camelCase properties, `Collection`s, JSDoc and typings. Most bots move over by only changing the dependency.
+- **Versions.** Versions follow [semver](https://semver.org), starting from 0.19.0. While the version starts with 0, a minor release (0.19 to 0.20) can contain breaking changes, listed in its release notes. A patch release (0.19.0 to 0.19.1) never does.
+- **Contributing.** Report bugs and ask for features in [the issues](https://github.com/ZyGout/eris/issues). Pull requests target the `dev` branch: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Since Eris 0.18.0
+
+- Voice works again: voice gateway v8, the encryption modes Discord now requires, and DAVE end-to-end encryption, which Discord requires for every call.
+- Messages made of Components V2, and modals with labels, text displays, file uploads, radio groups and checkboxes.
+- Monetization: entitlements, SKUs, subscriptions and premium buttons.
+- Lobbies, user-installable apps (`contexts`, `integrationTypes`), entry point commands, activity instances, message search, guild tags, nameplates, gradient role colors, and the other fields Discord now sends.
+- Fixes, such as command localizations and `defaultMemberPermissions` that never reached Discord, reaction buttons in DMs, and requests and logins that retried forever.
+
+### Moving from Eris 0.18
+
+Install the fork under the `eris` name (see [Installing](#installing)), then check these changes:
+
+- `VoiceConnection#sendBuffer` and `sendNonce` are removed (`sendHeader` replaces them), and `VoiceConnection#modes` is an array.
+- Voice no longer uses `tweetnacl`. It encrypts with Node's `crypto`, or with `sodium-native` or `@stablelib/xchacha20poly1305`.
+- `Constants.GuildFeatures` no longer lists the features Discord retired, such as `COMMERCE` and `PRIVATE_THREADS`.
+- In TypeScript, the rows of `ModalSubmitInteraction#data.components` can also be labels and text displays. Check a row's `type` before reading its `components`.
 
 Installing
 ----------
