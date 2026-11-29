@@ -246,6 +246,8 @@ export default interface Constants {
     ACTION_ROW:         1;
     BUTTON:             2;
     STRING_SELECT:      3;
+    /** @deprecated */
+    SELECT_MENU:        3;
     TEXT_INPUT:         4;
     USER_SELECT:        5;
     ROLE_SELECT:        6;

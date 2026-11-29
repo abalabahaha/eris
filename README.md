@@ -26,12 +26,13 @@ About this fork
 Install the fork under the `eris` name (see [Installing](#installing)), then check these changes. Some come from work merged into Eris after 0.18.0 and never released:
 
 - `createGuild`, `createGuildFromTemplate`, `deleteGuild`, `editGuildMFALevel`, `Guild#delete`, `Guild#editMFALevel` and `GuildTemplate#createGuild` are removed, since Discord no longer lets bots use them.
-- `Constants.ComponentTypes.SELECT_MENU` is now `STRING_SELECT`, next to the new `USER_SELECT`, `ROLE_SELECT`, `MENTIONABLE_SELECT` and `CHANNEL_SELECT`.
 - The auto moderation methods (`createAutoModerationRule`, `editAutoModerationRule`, `getAutoModerationRule` and `getAutoModerationRules`) give `AutoModerationRule` objects with camelCase properties, such as `triggerType`, instead of the raw objects from Discord. The `autoModerationRule*` events give `AutoModerationRule` objects too, and `autoModerationRuleUpdate` now passes `(guild, rule, oldRule)` instead of `(guild, oldRule, newRule)`.
 - `VoiceConnection#sendBuffer` and `sendNonce` are removed (`sendHeader` replaces them), and `VoiceConnection#modes` is an array.
 - Voice no longer uses `tweetnacl`. It encrypts with Node's `crypto`, or with `sodium-native` or `@stablelib/xchacha20poly1305`.
 - `Constants.GuildFeatures` no longer lists the features Discord retired, such as `COMMERCE` and `PRIVATE_THREADS`.
 - In TypeScript, the rows of `ModalSubmitInteraction#data.components` can also be labels and text displays. Check a row's `type` before reading its `components`.
+
+Some names were renamed but still work, marked as deprecated: `Constants.ComponentTypes.SELECT_MENU` (now `STRING_SELECT`, next to the new user, role, mentionable and channel selects), `Constants.ActivityTypes.GAME` (now `PLAYING`), and the TypeScript types `SelectMenuOptions`, `CreateAutoModerationRuleOptions` and `EditAutoModerationRuleOptions`.
 
 Installing
 ----------

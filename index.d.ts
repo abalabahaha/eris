@@ -50,6 +50,10 @@ declare namespace Eris {
   type AutoModerationEventType = Constants["AutoModerationEventTypes"][keyof Constants["AutoModerationEventTypes"]];
   type AutoModerationKeywordPresetType = Constants["AutoModerationKeywordPresetTypes"][keyof Constants["AutoModerationKeywordPresetTypes"]];
   type AutoModerationTriggerType = Constants["AutoModerationTriggerTypes"][keyof Constants["AutoModerationTriggerTypes"]];
+  /** @deprecated Use `AutoModerationCreateOptions` */
+  type CreateAutoModerationRuleOptions = AutoModerationCreateOptions;
+  /** @deprecated Use `AutoModerationEditOptions` */
+  type EditAutoModerationRuleOptions = AutoModerationEditOptions<AutoModerationTriggerType>;
 
   // Cache
   interface Uncached { id: string }
@@ -356,7 +360,7 @@ declare namespace Eris {
 
   // Auto Moderation
   interface AutoModerationAction<T = AutoModerationActionType> {
-    metadata: T extends Constants["AutoModerationActionTypes"]["BLOCK_MEMBER_INTERACTION"] ? never : AutoModerationActionMetadata<T>;
+    metadata?: T extends Constants["AutoModerationActionTypes"]["BLOCK_MEMBER_INTERACTION"] ? never : AutoModerationActionMetadata<T>;
     type: T;
   }
   interface AutoModerationActionExecution {
@@ -373,15 +377,19 @@ declare namespace Eris {
     userID: string;
   }
   interface AutoModerationActionMetadata<T = AutoModerationActionType> {
-    channelID: T extends Constants["AutoModerationActionTypes"]["SEND_ALERT_MESSAGE"] ? string : never;
-    customMessage: T extends Constants["AutoModerationActionTypes"]["BLOCK_MESSAGE"] ? string : never;
-    durationSeconds: T extends Constants["AutoModerationActionTypes"]["TIMEOUT"] ? number : never;
+    channelID?: T extends Constants["AutoModerationActionTypes"]["SEND_ALERT_MESSAGE"] ? string : never;
+    customMessage?: T extends Constants["AutoModerationActionTypes"]["BLOCK_MESSAGE"] ? string : never;
+    durationSeconds?: T extends Constants["AutoModerationActionTypes"]["TIMEOUT"] ? number : never;
   }
   interface AutoModerationCreateOptions<T = AutoModerationTriggerType> {
     actions: AutoModerationAction[];
+    enabled?: boolean;
     eventType: AutoModerationEventType;
+    exemptChannels?: string[];
+    exemptRoles?: string[];
     name: string;
-    triggerMetadata: T extends Constants["AutoModerationTriggerTypes"]["SPAM"] ? never : AutoModerationTriggerMetadata<T>;
+    reason?: string;
+    triggerMetadata?: T extends Constants["AutoModerationTriggerTypes"]["SPAM"] ? never : AutoModerationTriggerMetadata<T>;
     triggerType: T;
   }
   interface AutoModerationEditOptions<T extends AutoModerationTriggerType> {
@@ -392,15 +400,15 @@ declare namespace Eris {
     exemptRoles?: string[];
     name?: string;
     reason?: string;
-    triggerMetadata: T extends Constants["AutoModerationTriggerTypes"]["SPAM"] ? never : AutoModerationTriggerMetadata<T> | undefined;
+    triggerMetadata?: T extends Constants["AutoModerationTriggerTypes"]["SPAM"] ? never : AutoModerationTriggerMetadata<T>;
   }
   interface AutoModerationTriggerMetadata<T = AutoModerationTriggerType> {
-    allowList: T extends Constants["AutoModerationTriggerTypes"]["KEYWORD" | "KEYWORD_PRESET" | "MEMBER_PROFILE"] ? string[] : never;
-    keywordFilter: T extends Constants["AutoModerationTriggerTypes"]["KEYWORD" | "MEMBER_PROFILE"] ? string[] : never;
-    mentionRaidProtectionEnabled: T extends Constants["AutoModerationTriggerTypes"]["MENTION_SPAM"] ? boolean : never;
-    mentionTotalLimit: T extends Constants["AutoModerationTriggerTypes"]["MENTION_SPAM"] ? number : never;
-    presets: T extends Constants["AutoModerationTriggerTypes"]["KEYWORD_PRESET"] ? AutoModerationKeywordPresetType[] : never;
-    regexPatterns: T extends Constants["AutoModerationTriggerTypes"]["KEYWORD" | "MEMBER_PROFILE"] ? string[] : never;
+    allowList?: T extends Constants["AutoModerationTriggerTypes"]["KEYWORD" | "KEYWORD_PRESET" | "MEMBER_PROFILE"] ? string[] : never;
+    keywordFilter?: T extends Constants["AutoModerationTriggerTypes"]["KEYWORD" | "MEMBER_PROFILE"] ? string[] : never;
+    mentionRaidProtectionEnabled?: T extends Constants["AutoModerationTriggerTypes"]["MENTION_SPAM"] ? boolean : never;
+    mentionTotalLimit?: T extends Constants["AutoModerationTriggerTypes"]["MENTION_SPAM"] ? number : never;
+    presets?: T extends Constants["AutoModerationTriggerTypes"]["KEYWORD_PRESET"] ? AutoModerationKeywordPresetType[] : never;
+    regexPatterns?: T extends Constants["AutoModerationTriggerTypes"]["KEYWORD" | "MEMBER_PROFILE"] ? string[] : never;
   }
 
   // Channel
@@ -2019,6 +2027,8 @@ declare namespace Eris {
     options: StringSelectOptions[];
     type: Constants["ComponentTypes"]["STRING_SELECT"];
   }
+  /** @deprecated Use `StringSelectOptions` */
+  type SelectMenuOptions = StringSelectOptions;
   interface StringSelectOptions {
     default?: boolean;
     description?: string;
