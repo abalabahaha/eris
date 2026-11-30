@@ -839,6 +839,11 @@ export default interface Constants {
     LOTTIE: 3;
     GIF:    4;
   };
+  StatusDisplayTypes: {
+    NAME:    0;
+    STATE:   1;
+    DETAILS: 2;
+  };
   StickerTypes: {
     STANDARD: 1;
     GUILD:    2;

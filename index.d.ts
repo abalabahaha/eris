@@ -272,6 +272,10 @@ declare namespace Eris {
     channelTypes?: T extends Constants["ApplicationCommandOptionTypes"]["CHANNEL"] ? ChannelTypes[] : never;
     description: string;
     descriptionLocalizations?: Record<LocaleStrings, string> | null;
+    /** `image`, `video`, `audio` or a dot-prefixed extension such as `.pdf` (max 10) */
+    file_types?: T extends Constants["ApplicationCommandOptionTypes"]["ATTACHMENT"] ? string[] : never;
+    /** `image`, `video`, `audio` or a dot-prefixed extension such as `.pdf` (max 10) */
+    fileTypes?: T extends Constants["ApplicationCommandOptionTypes"]["ATTACHMENT"] ? string[] : never;
     name: string;
     nameLocalizations?: Record<LocaleStrings, string> | null;
     required?: boolean;
@@ -774,13 +778,24 @@ declare namespace Eris {
   // Embed
   // Omit<T, K> used to override
   interface Embed extends Omit<EmbedOptions, "footer" | "image" | "thumbnail" | "author"> {
+    audio?: EmbedAudio;
     author?: EmbedAuthor;
+    /** The single Container of a component embed (`type` `components`) */
+    components?: Container[];
+    /** See `Constants.EmbedFlags` */
+    flags?: number;
     footer?: EmbedFooter;
     image?: EmbedImage;
     provider?: EmbedProvider;
     thumbnail?: EmbedImage;
-    type: string;
+    type: EmbedType;
     video?: EmbedVideo;
+  }
+  interface EmbedAudio {
+    content_type?: string;
+    description?: string;
+    proxy_url?: string;
+    url?: string;
   }
   interface EmbedAuthor extends EmbedAuthorOptions {
     proxy_icon_url?: string;
@@ -802,10 +817,18 @@ declare namespace Eris {
     icon_url?: string;
     text: string;
   }
-  interface EmbedImage extends EmbedImageOptions {
+  interface EmbedImage extends EmbedImageOptions, EmbedMediaInfo {
     height?: number;
     proxy_url?: string;
     width?: number;
+  }
+  interface EmbedMediaInfo {
+    content_type?: string;
+    description?: string;
+    /** See `Constants.EmbedMediaFlags` */
+    flags?: number;
+    placeholder?: string;
+    placeholder_version?: number;
   }
   interface EmbedImageOptions {
     url?: string;
@@ -826,7 +849,8 @@ declare namespace Eris {
     name?: string;
     url?: string;
   }
-  interface EmbedVideo {
+  type EmbedType = "rich" | "image" | "video" | "audio" | "gifv" | "article" | "link" | "poll_result" | "components" | (string & {});
+  interface EmbedVideo extends EmbedMediaInfo {
     height?: number;
     proxy_url?: string;
     url?: string;
@@ -1328,9 +1352,12 @@ declare namespace Eris {
     after?: string;
     before?: string;
     limit?: number;
+    /** Required with large bot sharding: from `0` to `max_concurrency - 1` */
+    shard?: number;
     withCounts?: boolean;
   }
   interface GuildAuditLog {
+    applicationCommands: ApplicationCommand<boolean>[];
     entries: GuildAuditLogEntry[];
     integrations: GuildIntegration[];
     threads: AnyThreadChannel[];
@@ -1850,16 +1877,23 @@ declare namespace Eris {
     roles?: boolean | string[];
     users?: boolean | string[];
   }
-  interface Attachment extends PartialAttachment {
+  interface Attachment extends Omit<PartialAttachment, "is_spoiler"> {
+    application?: Partial<OAuthApplicationInfo> | null;
+    clip_created_at?: string;
+    clip_participants?: PartialUser[];
     content_type?: string;
     duration_secs?: number;
     ephemeral?: boolean;
     filename: string;
+    /** See `Constants.AttachmentFlags` */
     flags?: number;
     height?: number;
     id: string;
+    placeholder?: string;
+    placeholder_version?: number;
     proxy_url: string;
     size: number;
+    title?: string;
     url: string;
     waveform?: string;
     width?: number;
@@ -1968,8 +2002,13 @@ declare namespace Eris {
   }
   interface PartialAttachment {
     description?: string;
+    duration_secs?: number;
     filename?: string;
     id: string | number;
+    /** Also works on an attachment the message already has */
+    is_spoiler?: boolean;
+    title?: string;
+    waveform?: string;
   }
   interface Poll {
     allow_multiselect: boolean;
@@ -2183,12 +2222,16 @@ declare namespace Eris {
     };
     created_at: number;
     details?: string;
+    details_url?: string;
     emoji?: { animated?: boolean; id?: string; name: string };
     flags?: number;
     instance?: boolean;
     party?: { id?: string; size?: [number, number] };
     secrets?: { join?: string; spectate?: string; match?: string };
     state?: string;
+    state_url?: string;
+    /** See `Constants.StatusDisplayTypes` */
+    status_display_type?: Constants["StatusDisplayTypes"][keyof Constants["StatusDisplayTypes"]] | null;
     timestamps?: { end?: number; start: number };
     type: T;
     // the stuff attached to this object apparently varies even more than documented, so...
@@ -2448,6 +2491,10 @@ declare namespace Eris {
     readonly voicePrivacyCode: string;
     getVerificationCode(userID: string): Promise<string>;
   }
+  interface CreateStageInstanceOptions extends StageInstanceOptions {
+    /** Notify @everyone that the stage instance has started. Requires the `MENTION_EVERYONE` permission */
+    sendStartNotification?: boolean;
+  }
   interface StageInstanceOptions {
     privacyLevel?: StageInstancePrivacyLevel;
     topic?: string;
@@ -2532,6 +2579,8 @@ declare namespace Eris {
   }
   interface WebhookPayload {
     allowedMentions?: AllowedMentions;
+    /** Tags for the thread created with `threadName` (forum/media channels only, max 5) */
+    appliedTags?: string[];
     attachments?: PartialAttachment[];
     auth?: boolean;
     avatarURL?: string;
@@ -2544,9 +2593,13 @@ declare namespace Eris {
     flags?: number;
     poll?: PollCreateOptions;
     threadID?: string;
+    /** Creates a thread with this name (forum/media channels only) */
+    threadName?: string;
     tts?: boolean;
     username?: string;
     wait?: boolean;
+    /** Sends `components` through a webhook that isn't owned by an application */
+    withComponents?: boolean;
   }
 
   // TODO: Does this have more stuff?
@@ -2568,6 +2621,8 @@ declare namespace Eris {
     event_webhooks_types?: string[];
     event_webhooks_url?: string | null;
     flags?: number;
+    /** Every application flag bit as a string, including bits past 30 that `flags` can't hold */
+    flags_new?: string;
     guild_id?: string;
     icon: string | null;
     id: string;
@@ -2780,7 +2835,7 @@ declare namespace Eris {
     createLobbyChannelInvite(lobbyID: string, userID: string): Promise<LobbyInvite>;
     createMessage(channelID: string, content: MessageContent, file?: FileContent | FileContent[]): Promise<Message>;
     createRole(guildID: string, options?: Role | RoleOptions, reason?: string): Promise<Role>;
-    createStageInstance(channelID: string, options: StageInstanceOptions): Promise<StageInstance>;
+    createStageInstance(channelID: string, options: CreateStageInstanceOptions): Promise<StageInstance>;
     createTestEntitlement(options: CreateTestEntitlementOptions): Promise<Entitlement>;
     createThread(channelID: string, options: CreateForumThreadOptions, file?: FileContent | FileContent[]): Promise<PublicThreadChannel<true>>;
     createThread(channelID: string, options: CreateThreadWithoutMessageOptions, file?: FileContent | FileContent[]): Promise<NewsThreadChannel | PrivateThreadChannel | PublicThreadChannel>;
@@ -4127,7 +4182,7 @@ declare namespace Eris {
 
   export class StageChannel extends VoiceChannel {
     type: Constants["ChannelTypes"]["GUILD_STAGE_VOICE"];
-    createInstance(options: StageInstanceOptions): Promise<StageInstance>;
+    createInstance(options: CreateStageInstanceOptions): Promise<StageInstance>;
     deleteInstance(): Promise<void>;
     editInstance(options: StageInstanceOptions): Promise<StageInstance>;
     getInstance(): Promise<StageInstance>;
