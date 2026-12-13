@@ -15,6 +15,12 @@
     "./esm": "./esm.mjs"
   },
   "typings": "./index.d.ts",
+  "files": [
+    "esm.mjs",
+    "index.d.ts",
+    "index.js",
+    "lib"
+  ],
   "engines": {
     "node": ">=10.4.0"
   },
